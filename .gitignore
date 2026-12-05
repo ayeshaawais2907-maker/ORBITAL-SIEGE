@@ -1,0 +1,9 @@
+build/
+out/
+.vs/
+x64/
+Debug/
+Release/
+*.dat
+settings.cfg
+tools/preview_sheet*.png
