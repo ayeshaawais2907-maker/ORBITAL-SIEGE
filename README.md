@@ -3,6 +3,15 @@
 A 2D top-down, vertically scrolling, wave-based space shooter in C++17 with SFML 2.6.
 OOP Lab semester project - Ali Muavia (BCSF25M501), Mahnoor (BCSF25M517), Ayesha Awais (BCSF25M523).
 
+## Team and work split
+| Member | Roll number | Responsibility | Folders |
+|---|---|---|---|
+| Mahnoor | BCSF25M517 | Foundation: value types and templates, entities and hazards, weapons, saving | `src/core`, `src/entities`, `src/weapons`, `src/save` |
+| Ali Muavia | BCSF25M501 | Gameplay: ships, enemies and movement strategies, world rules | `src/ships`, `src/enemies`, `src/world` |
+| Ayesha Awais | BCSF25M523 | Presentation and app: renderer, audio, game loop and screens, assets, tools, README | `src/graphics`, `src/audio`, `src/game`, `src/main.cpp`, `assets`, `tools` |
+
+Repository: https://github.com/ayeshaawais2907-maker/ORBITAL-SIEGE
+
 ## Requirements
 - Visual Studio 2022 (Desktop development with C++), C++17
 - **SFML 2.6.2** (Visual C++ 17 (2022) - 64-bit) from sfml-dev.org. Modules used: graphics, window, system, **audio**.
