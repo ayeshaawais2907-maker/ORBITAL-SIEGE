@@ -11,6 +11,7 @@
 #include "../ships/ShipClass.h"
 #include "GameState.h"
 
+// Game coordinates the application. Its public methods expose controlled access to subsystems (encapsulation).
 class Game {
 public:
     Game();   // may throw ResourceLoadException (no usable font)
@@ -33,6 +34,7 @@ public:
     float fps() const { return fps_; }
 
 private:
+// Nested type: describes one deferred state-stack operation.
     struct Pending {
         enum class Type { Push, Pop, Change } type;
         std::unique_ptr<GameState> state;
@@ -47,8 +49,11 @@ private:
     SaveManager saves_;
     Settings settings_;
     ShipClass selectedShip_{ShipClass::Fighter};
+// unique_ptr expresses exclusive ownership and automatically destroys Renderer (RAII/composition).
     std::unique_ptr<Renderer> renderer_;
+// Owns the state objects. Base-class unique_ptr plus virtual functions enables polymorphism and safe cleanup.
     std::vector<std::unique_ptr<GameState>> states_;
+// Stores state changes until the current callback has returned.
     std::vector<Pending> pending_;
     std::string notice_;
     float fps_{0.f};
