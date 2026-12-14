@@ -8,14 +8,17 @@ const Color kWhite{255, 255, 255, 255}, kGold{255, 215, 80, 255}, kGrey{170, 175
 const float kCx = Config::kWidth / 2.f;
 }
 
+// Constructor starts menu music and builds the main menu page.
 MenuState::MenuState(Game& g) : GameState(g) {
     game_.audio().playMusic(AudioManager::Track::Menu);
     showPage(Page::Main);
 }
 
+// Builds the option list for the requested page; a lambda converts boolean settings into On/Off text.
 void MenuState::showPage(Page p) {
     page_ = p;
     menu_.setSelected(0);
+// Lambda: a small local function used only here to convert a bool into readable menu text.
     auto onOff = [](bool b) { return b ? "On" : "Off"; };
     switch (p) {
         case Page::Main:
@@ -33,6 +36,7 @@ void MenuState::showPage(Page p) {
     }
 }
 
+// Routes input according to the current page and updates settings, scores, ship choice, or game state.
 void MenuState::handleEvent(const sf::Event& ev) {
     if (page_ == Page::Scores) {
         if (ev.type == sf::Event::KeyPressed || ev.type == sf::Event::MouseButtonPressed) showPage(Page::Main);
@@ -48,6 +52,7 @@ void MenuState::handleEvent(const sf::Event& ev) {
 
     if (page_ == Page::Main) {
         switch (a.index) {
+// Creates a PlayState with unique ownership; Game receives the pointer and manages its lifetime.
             case 0: game_.change(std::make_unique<PlayState>(game_, game_.selectedShip(), GameMode::Campaign)); break;
             case 1: game_.change(std::make_unique<PlayState>(game_, game_.selectedShip(), GameMode::Endless)); break;
             case 2: {
@@ -80,8 +85,10 @@ void MenuState::handleEvent(const sf::Event& ev) {
     }
 }
 
+// Advances background stars while the menu is visible.
 void MenuState::update(float dt) { game_.renderer().updateStars(dt); }
 
+// Draws the title and whichever page is active (main menu, high scores, or settings).
 void MenuState::draw() {
     Renderer& r = game_.renderer();
     r.drawBackground();
