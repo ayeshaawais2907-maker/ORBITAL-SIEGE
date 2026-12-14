@@ -5,6 +5,7 @@
 #include "../core/Config.h"
 #include "../core/Random.h"
 
+// Stores references to the window/font/texture manager and creates the star layers.
 Renderer::Renderer(sf::RenderWindow& window, const sf::Font& font, const ResourceManager<sf::Texture>& textures)
     : window_(window), font_(font), textures_(textures) {
     // three parallax layers: far (slow, dim) to near (fast, bright)
@@ -18,6 +19,7 @@ Renderer::Renderer(sf::RenderWindow& window, const sf::Font& font, const Resourc
                               sizes[layer], bright[layer]});
 }
 
+// Moves stars according to delta time; stars that leave the screen are repositioned at the top.
 void Renderer::updateStars(float dt) {
     for (auto& s : stars_) {
         s.y += s.speed * dt;
@@ -25,6 +27,7 @@ void Renderer::updateStars(float dt) {
     }
 }
 
+// Creates and updates explosion particles and the player's engine trail; removes expired particles.
 void Renderer::updateEffects(const World& world, float dt, const std::vector<Explosion>& explosions) {
     updateStars(dt);
     for (const auto& ex : explosions) {
@@ -47,6 +50,7 @@ void Renderer::updateEffects(const World& world, float dt, const std::vector<Exp
     if (particles_.size() > 1500) particles_.erase(particles_.begin(), particles_.begin() + (particles_.size() - 1500));
 }
 
+// Draws every star in the background using SFML shapes.
 void Renderer::drawBackground() {
     sf::RectangleShape dot;
     for (const auto& s : stars_) {
@@ -57,6 +61,7 @@ void Renderer::drawBackground() {
     }
 }
 
+// Looks up a texture and caches the pointer so repeated sprite IDs do not require repeated map searches.
 const sf::Texture* Renderer::findSprite(const char* id) {
     auto it = spriteCache_.find(id);
     if (it != spriteCache_.end()) return it->second;
@@ -65,6 +70,7 @@ const sf::Texture* Renderer::findSprite(const char* id) {
     return tex;
 }
 
+// Draws a sprite when available; otherwise switches to a simple geometric fallback shape.
 void Renderer::drawShape(const RenderInfo& r, Vec2 pos) {
     sf::Color col = toSf(r.color);
     bool spriteDrawn = false;
