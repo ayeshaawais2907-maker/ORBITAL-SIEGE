@@ -1,11 +1,13 @@
 """Generates the ship sprites for Orbital Siege (all facing UP; the game rotates enemies 180 degrees).
 Run:  python tools/generate_sprites.py      (needs Pillow)   Output: assets/sprites/*.png"""
+# Imports provide drawing primitives, image operations, and file/path handling for generated sprite assets.
 import os, math, random
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 
 SS = 4  # supersampling for smooth edges
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
 
+# Function definition: creates one reusable sprite or drawing operation.
 def shade(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + (255,)
 
@@ -231,6 +233,7 @@ def make_projectiles_and_powerups():
         laser("bullet_laser_" + who, (180, 255, 180, 255) if who == "player" else (255, 60, 60, 255))
     pu_shield(); pu_rapid(); pu_repair(); pu_salvage()
 
+# Main guard: generate image files only when this script is run directly.
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     sheet = Image.new("RGBA", (128 * 8 + 256, 256), (8, 10, 24, 255))
