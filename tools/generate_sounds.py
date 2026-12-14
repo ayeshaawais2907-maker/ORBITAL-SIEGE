@@ -1,6 +1,7 @@
 """Generates every sound effect and both music loops for Orbital Siege (original, synthesised).
 Run:  python tools/generate_sounds.py      (needs numpy)
 Output: assets/sounds/*.wav (mono, 44.1 kHz) and assets/music/*.wav (mono, 22.05 kHz, seamless loops)."""
+# Imports provide file/path handling, numeric processing, and WAV writing for generated audio assets.
 import os, wave
 import numpy as np
 
@@ -9,6 +10,7 @@ SR = 44100
 rng = np.random.default_rng(42)
 
 # ------------------------------------------------------------ building blocks
+# Function definition: groups one reusable sound-generation task; parameters control the sound's characteristics.
 def tt(d, sr=SR): return np.arange(int(d * sr)) / sr
 def sine(f, t): return np.sin(2 * np.pi * f * t)
 def chirp(f0, f1, d, sr=SR, kind="sine"):
@@ -135,6 +137,7 @@ def music(energetic):
     buf[:64] *= np.linspace(0, 1, 64); buf[-64:] *= np.linspace(1, 0, 64)
     return buf
 
+# Main guard: run asset generation only when this script is executed directly, not when imported.
 if __name__ == "__main__":
     for name, fn in SOUNDS.items():
         save(os.path.join(ROOT, "sounds", name + ".wav"), fn())
