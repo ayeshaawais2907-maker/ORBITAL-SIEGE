@@ -7,8 +7,10 @@
 #include "../core/ResourceManager.h"
 #include "../core/SoundId.h"
 
+// AudioManager groups sound and music behavior behind one public interface (encapsulation).
 class AudioManager {
 public:
+// Scoped enum: track names are grouped under AudioManager and cannot be confused with unrelated enum values.
     enum class Track { None, Menu, Game };
 
     AudioManager();   // loads every file it can find; never throws
@@ -24,7 +26,9 @@ private:
     static constexpr std::size_t kVoices = 16;
     static constexpr std::size_t kSoundCount = static_cast<std::size_t>(SoundId::Count);
 
+// Template use: ResourceManager manages SFML sound buffers; AudioManager owns this resource manager (composition).
     ResourceManager<sf::SoundBuffer> buffers_;
+// A vector stores multiple simultaneous sound players; AudioManager owns this pool (composition).
     std::vector<sf::Sound> voices_;              // fixed pool of simultaneous sounds
     std::array<float, kSoundCount> lastPlayed_;  // per-sound rate limit
     sf::Clock clock_;
