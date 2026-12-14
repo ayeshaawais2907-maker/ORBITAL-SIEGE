@@ -4,6 +4,7 @@
 #include "../core/Random.h"
 #include "../core/ResourceLoadException.h"
 
+// Helper functions in an unnamed namespace are private to this .cpp file (encapsulation at file scope).
 namespace {
 const char* soundFile(SoundId id) {
     switch (id) {
@@ -30,6 +31,7 @@ const char* soundFile(SoundId id) {
 const char* trackFile(AudioManager::Track t) { return t == AudioManager::Track::Menu ? "music/music_menu.wav" : "music/music_game.wav"; }
 }  // namespace
 
+// Constructor: initializes the sound-voice pool, resets rate-limit timers, and tries to load each sound effect.
 AudioManager::AudioManager() : voices_(kVoices) {
     lastPlayed_.fill(-10.f);
     for (std::size_t i = 0; i < kSoundCount; ++i) {
@@ -41,6 +43,7 @@ AudioManager::AudioManager() : voices_(kVoices) {
     }
 }
 
+// Plays one sound effect only when sound is enabled and its file was loaded; the voice pool allows overlapping sounds.
 void AudioManager::play(SoundId id, float volume) {
     if (!soundOn_) return;
     std::string name = soundFile(id);
@@ -60,6 +63,7 @@ void AudioManager::play(SoundId id, float volume) {
     }
 }
 
+// Selects and starts looping background music. It avoids restarting the same track unnecessarily.
 void AudioManager::playMusic(Track t) {
     wanted_ = t;
     if (!musicOn_ || t == Track::None) { music_.stop(); playing_ = Track::None; return; }
@@ -76,12 +80,14 @@ void AudioManager::playMusic(Track t) {
     playing_ = Track::None;   // no music file found: stay silent
 }
 
+// Stops the current music and clears the remembered track selection.
 void AudioManager::stopMusic() {
     wanted_ = Track::None;
     music_.stop();
     playing_ = Track::None;
 }
 
+// Updates the music setting; turning music back on resumes the track that was previously requested.
 void AudioManager::setMusicEnabled(bool on) {
     musicOn_ = on;
     if (!on) { music_.stop(); playing_ = Track::None; }
