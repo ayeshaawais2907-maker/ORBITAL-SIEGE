@@ -6,6 +6,7 @@
 #include "../core/ResourceManager.h"
 #include "../world/World.h"
 
+// Renderer separates presentation from game rules (separation of concerns).
 class Renderer {
 public:
     enum class Align { Left, Center, Right };
@@ -34,9 +35,12 @@ private:
     const sf::Texture* findSprite(const char* id);   // nullptr if that sprite was not loaded
     static sf::Color toSf(Color c) { return sf::Color(c.r, c.g, c.b, c.a); }
 
+// Non-owning reference association: the Game owns the window; Renderer draws into it.
     sf::RenderWindow& window_;
     const sf::Font& font_;
+// Non-owning const reference: Renderer reads textures but does not own or modify the manager.
     const ResourceManager<sf::Texture>& textures_;
+// Cache maps sprite names to texture pointers for faster repeated lookups.
     std::unordered_map<const char*, const sf::Texture*> spriteCache_;
     std::vector<Star> stars_;
     std::vector<Particle> particles_;
