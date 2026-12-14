@@ -5,6 +5,7 @@
 #include "Game.h"
 #include "MenuList.h"
 
+// Inheritance: MenuState is one concrete implementation of the abstract GameState screen interface.
 class MenuState : public GameState {
 public:
     explicit MenuState(Game& g);
@@ -13,9 +14,12 @@ public:
     void draw() override;
 
 private:
+// Scoped enum records which menu page is active.
     enum class Page { Main, Scores, Settings };
     void showPage(Page p);
     Page page_{Page::Main};
+// Composition: the menu screen owns a reusable MenuList object.
     MenuList menu_;
+// Stores the loaded high-score records in a dynamic container.
     std::vector<HighScoreEntry> scores_;
 };
