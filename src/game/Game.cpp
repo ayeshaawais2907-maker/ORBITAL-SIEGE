@@ -6,6 +6,7 @@
 #include "../core/SaveFileException.h"
 #include "MenuState.h"
 
+// Constructor: creates the window and initializes the game's owned managers and first screen.
 Game::Game()
     : window_(sf::VideoMode(static_cast<unsigned>(Config::kWidth), static_cast<unsigned>(Config::kHeight)),
               "Orbital Siege", sf::Style::Titlebar | sf::Style::Close) {
@@ -35,6 +36,7 @@ Game::Game()
 }
 
 // Sprites are optional: any that fail to load are drawn as simple shapes instead.
+// Loads optional sprite textures. Missing images are tolerated so the renderer can use fallback shapes.
 void Game::loadSprites() {
     const char* sprites[] = {"player_fighter", "player_tank", "player_interceptor", "enemy_scout", "enemy_chaser",
                              "enemy_bomber", "enemy_sniper", "enemy_boss", "asteroid",
@@ -55,10 +57,14 @@ void Game::loadSprites() {
               << (loaded < total ? "  (missing ones use plain shapes; put the 'assets' folder next to the .vcxproj)" : "") << "\n";
 }
 
+// Queues a new screen to be placed on top of the current state (State pattern).
 void Game::push(std::unique_ptr<GameState> s) { pending_.push_back({Pending::Type::Push, std::move(s)}); }
+// Queues removal of the current screen; the actual stack change is delayed until safe.
 void Game::pop() { pending_.push_back({Pending::Type::Pop, nullptr}); }
+// Queues replacement of the complete screen stack, for example when starting a new game.
 void Game::change(std::unique_ptr<GameState> s) { pending_.push_back({Pending::Type::Change, std::move(s)}); }
 
+// Applies queued state changes after an event/update finishes, preventing a state from deleting itself mid-function.
 void Game::applyPending() {
     for (auto& p : pending_) {
         switch (p.type) {
@@ -70,6 +76,7 @@ void Game::applyPending() {
     pending_.clear();
 }
 
+// Main game loop: processes events, updates the active state, and draws visible states.
 void Game::run() {
     sf::Clock clock;
     float fpsTimer = 0.f;
@@ -78,6 +85,7 @@ void Game::run() {
         sf::Event ev;
         while (window_.pollEvent(ev)) {
             if (ev.type == sf::Event::Closed) window_.close();
+// Runtime polymorphism: calls the active derived state's override through a GameState base-class pointer.
             else if (!states_.empty()) { states_.back()->handleEvent(ev); applyPending(); }
         }
         if (!window_.isOpen() || states_.empty()) break;
@@ -86,6 +94,7 @@ void Game::run() {
         fpsTimer += dt; ++frames;
         if (fpsTimer >= 0.5f) { fps_ = frames / fpsTimer; fpsTimer = 0.f; frames = 0; }
 
+// Runtime polymorphism again: the current screen supplies its own update behavior.
         states_.back()->update(dt);
         applyPending();
         if (states_.empty()) break;
@@ -93,6 +102,7 @@ void Game::run() {
         window_.clear(sf::Color(5, 7, 18));
         std::size_t first = states_.size() - 1;
         while (first > 0 && states_[first]->isOverlay()) --first;
+// Each visible state draws itself through the abstract GameState interface.
         for (std::size_t i = first; i < states_.size(); ++i) states_[i]->draw();
         window_.display();
     }
